@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Benchmark - orestislef.gr</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: #fbfbfd;
+            color: #1d1d1f;
+            min-height: 100vh;
+            line-height: 1.47059;
+            font-size: 17px;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #000000;
+                color: #f5f5f7;
+            }
+        }
+
+        .container {
+            min-height: 100vh;
+            padding: 60px 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s cubic-bezier(0.28, 0.11, 0.32, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #0071e3;
+            text-decoration: none;
+            font-size: 17px;
+            margin-bottom: 32px;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .back-link {
+                color: #2997ff;
+            }
+        }
+
+        .back-link:hover {
+            transform: translateX(-4px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+        }
+
+        .leaderboard-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #0071e3 0%, #2997ff 100%);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 500;
+            margin-top: 20px;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.3);
+        }
+
+        .leaderboard-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 113, 227, 0.4);
+        }
+
+        .main-title {
+            font-size: clamp(40px, 5vw, 56px);
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 12px;
+            letter-spacing: -0.009em;
+            line-height: 1.0834933333;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .main-title {
+                color: #f5f5f7;
+            }
+        }
+
+        .subtitle {
+            font-size: 21px;
+            font-weight: 400;
+            color: #6e6e73;
+            letter-spacing: 0.011em;
+            line-height: 1.381;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .subtitle {
+                color: #a1a1a6;
+            }
+        }
+
+        /* Test Selection */
+        .test-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .test-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+            border: 3px solid transparent;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .test-card {
+                background: #1d1d1f;
+                box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .test-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 2px 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .test-card:hover {
+                box-shadow: 2px 8px 24px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        .test-card.active {
+            border-color: #0071e3;
+            transform: translateY(-4px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .test-card.active {
+                border-color: #2997ff;
+            }
+        }
+
+        .test-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .test-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .test-name {
+                color: #f5f5f7;
+            }
+        }
+
+        .test-description {
+            font-size: 15px;
+            color: #6e6e73;
+            line-height: 1.5;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .test-description {
+                color: #a1a1a6;
+            }
+        }
+
+        /* Benchmark Areas */
+        .benchmark-area {
+            display: none;
+        }
+
+        .benchmark-area.active {
+            display: block;
+        }
+
+        /* Canvas for GPU test */
+        #benchmarkCanvas {
+            width: 100%;
+            height: 500px;
+            background: #000;
+            border-radius: 18px;
+            display: block;
+            margin-bottom: 24px;
+        }
+
+        /* Pi display for CPU test */
+        .pi-display-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 2px 4px 24px rgba(0, 0, 0, 0.12);
+            margin-bottom: 24px;
+            overflow: hidden;
+            min-height: 400px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .pi-display-card {
+                background: #1d1d1f;
+                box-shadow: 2px 4px 24px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        .pi-label {
+            font-size: 24px;
+            font-weight: 600;
+            color: #0071e3;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .pi-label {
+                color: #2997ff;
+            }
+        }
+
+        .pi-digits {
+            font-family: 'SF Mono', 'Monaco', 'Courier New', monospace;
+            font-size: 18px;
+            line-height: 1.8;
+            color: #1d1d1f;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f7;
+            border-radius: 12px;
+            text-align: justify;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .pi-digits {
+                background: #000;
+                color: #f5f5f7;
+            }
+        }
+
+        .pi-digits::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .pi-digits::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .pi-digits::-webkit-scrollbar-thumb {
+            background: #0071e3;
+            border-radius: 4px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .pi-digits::-webkit-scrollbar-thumb {
+                background: #2997ff;
+            }
+        }
+
+        /* Controls */
+        .controls-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .controls-card {
+                background: #1d1d1f;
+                box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            background: #0071e3;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+            font-family: inherit;
+            letter-spacing: -0.022em;
+        }
+
+        .btn:hover {
+            background: #0077ed;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 113, 227, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn:disabled {
+            background: #d2d2d7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .btn:disabled {
+                background: #424245;
+            }
+        }
+
+        .btn-secondary {
+            background: #f5f5f7;
+            color: #1d1d1f;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8ed;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .btn-secondary {
+                background: #424245;
+                color: #f5f5f7;
+            }
+
+            .btn-secondary:hover {
+                background: #515154;
+            }
+        }
+
+        .btn-success {
+            background: #34c759;
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: #30b350;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #f5f5f7;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .progress-bar-container {
+                background: #424245;
+            }
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #0071e3 0%, #2997ff 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: #f5f5f7;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .metric-card {
+                background: #000;
+            }
+        }
+
+        .metric-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0071e3;
+            margin-bottom: 4px;
+            line-height: 1;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .metric-value {
+                color: #2997ff;
+            }
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #6e6e73;
+            font-weight: 500;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .metric-label {
+                color: #a1a1a6;
+            }
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 48px;
+            background: linear-gradient(135deg, #0071e3 0%, #2997ff 100%);
+            border-radius: 18px;
+            color: #fff;
+            display: none;
+            margin-bottom: 24px;
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .score-label {
+            font-size: 21px;
+            opacity: 0.9;
+        }
+
+        .score-rating {
+            font-size: 28px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        .share-section {
+            display: none;
+            text-align: center;
+            margin-top: 24px;
+            padding: 24px;
+            background: #f5f5f7;
+            border-radius: 12px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .share-section {
+                background: #000;
+            }
+        }
+
+        .leaderboard-notice {
+            font-size: 15px;
+            color: #34c759;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .share-url {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-family: 'SF Mono', monospace;
+            font-size: 15px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .share-url {
+                background: #1d1d1f;
+            }
+        }
+
+        .share-message {
+            margin-top: 12px;
+            color: #34c759;
+            font-weight: 500;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .test-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fps-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 24px;
+            font-weight: 600;
+            font-family: 'SF Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0L6.59 1.41 12.17 7H0v2h12.17l-5.58 5.59L8 16l8-8z" transform="rotate(180 8 8)"/>
+            </svg>
+            Back to Home
+        </a>
+
+        <div class="header">
+            <h1 class="main-title">Performance Benchmark</h1>
+            <p class="subtitle">Test your CPU or GPU performance and share results</p>
+            <a href="leaderboard.html" class="leaderboard-btn">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="margin-right: 8px;">
+                    <path d="M10 2L12.5 7L18 8L14 12L15 18L10 15L5 18L6 12L2 8L7.5 7L10 2Z"/>
+                </svg>
+                View Leaderboard
+            </a>
+        </div>
+
+        <!-- Test Selection -->
+        <div class="test-selector">
+            <div class="test-card" id="cpuCard" data-test="cpu">
+                <div class="test-icon">🧮</div>
+                <div class="test-name">CPU Test</div>
+                <div class="test-description">Calculate Pi digits using all CPU threads. Stress test your processor with intensive mathematical operations.</div>
+            </div>
+            <div class="test-card" id="gpuCard" data-test="gpu">
+                <div class="test-icon">🎮</div>
+                <div class="test-name">GPU Test</div>
+                <div class="test-description">Render 1 million particles with post-processing effects. Max out your graphics card with WebGL.</div>
+            </div>
+        </div>
+
+        <!-- GPU Benchmark Area -->
+        <div class="benchmark-area" id="gpuArea">
+            <div style="position: relative;">
+                <canvas id="benchmarkCanvas"></canvas>
+                <div class="fps-counter" id="fpsCounter">FPS: 0</div>
+            </div>
+        </div>
+
+        <!-- CPU Benchmark Area -->
+        <div class="benchmark-area" id="cpuArea">
+            <div class="pi-display-card">
+                <div class="pi-label">π = <span id="digitCount">0</span> digits calculated</div>
+                <div class="pi-digits" id="piDigits">Select CPU test and press Start to begin...</div>
+            </div>
+        </div>
+
+        <!-- Controls (shared) -->
+        <div class="controls-card" style="display: none;" id="controlsCard">
+            <div class="btn-group">
+                <button class="btn" id="startBtn">Start Benchmark</button>
+                <button class="btn btn-secondary" id="stopBtn" disabled>Stop</button>
+                <button class="btn btn-secondary" id="resetBtn">Reset</button>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+            <div class="score-display" id="scoreDisplay">
+                <div class="score-value" id="scoreValue">0</div>
+                <div class="score-label" id="scoreLabel">Performance Score</div>
+                <div class="score-rating" id="scoreRating"></div>
+
+                <div class="share-section" id="shareSection">
+                    <div class="leaderboard-notice" id="leaderboardNotice" style="display: none;">
+                        ✅ Result saved to leaderboard!
+                    </div>
+                    <button class="btn btn-success" id="shareBtn">Saving to Leaderboard...</button>
+                    <div class="share-url" id="shareUrl" style="display: none;">
+                        <span id="shareLink"></span>
+                        <button class="btn btn-secondary" id="copyBtn" style="padding: 8px 16px; font-size: 14px;">Copy</button>
+                    </div>
+                    <div class="share-message" id="shareMessage">Link copied to clipboard!</div>
+                </div>
+            </div>
+
+            <div class="metrics-grid" id="metricsGrid">
+                <!-- Metrics will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="benchmark.js"></script>
+</body>
+</html>

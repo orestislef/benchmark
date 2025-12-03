@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - Performance Benchmark</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: #fbfbfd;
+            color: #1d1d1f;
+            min-height: 100vh;
+            line-height: 1.47059;
+            font-size: 17px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #000000;
+                color: #f5f5f7;
+            }
+        }
+
+        .container {
+            min-height: 100vh;
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s cubic-bezier(0.28, 0.11, 0.32, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #0071e3;
+            text-decoration: none;
+            font-size: 17px;
+            margin-bottom: 32px;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .back-link {
+                color: #2997ff;
+            }
+        }
+
+        .back-link:hover {
+            transform: translateX(-4px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .main-title {
+            font-size: clamp(40px, 5vw, 56px);
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 12px;
+            letter-spacing: -0.009em;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .main-title {
+                color: #f5f5f7;
+            }
+        }
+
+        .subtitle {
+            font-size: 21px;
+            font-weight: 400;
+            color: #6e6e73;
+            letter-spacing: 0.011em;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .subtitle {
+                color: #a1a1a6;
+            }
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 12px 28px;
+            background: #f5f5f7;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+            font-family: inherit;
+            color: #1d1d1f;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .filter-tab {
+                background: #1d1d1f;
+                color: #f5f5f7;
+            }
+        }
+
+        .filter-tab:hover {
+            background: #e8e8ed;
+            transform: translateY(-2px);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .filter-tab:hover {
+                background: #2d2d2f;
+            }
+        }
+
+        .filter-tab.active {
+            background: linear-gradient(135deg, #0071e3 0%, #2997ff 100%);
+            color: #fff;
+        }
+
+        .leaderboard-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .leaderboard-card {
+                background: #1d1d1f;
+                box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .leaderboard-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #1d1d1f;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .leaderboard-title {
+                color: #f5f5f7;
+            }
+        }
+
+        .leaderboard-list {
+            list-style: none;
+        }
+
+        .leaderboard-item {
+            display: grid;
+            grid-template-columns: 60px 1fr auto auto;
+            gap: 16px;
+            align-items: center;
+            padding: 20px;
+            background: #f5f5f7;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .leaderboard-item {
+                background: #000;
+            }
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .rank {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0071e3;
+            text-align: center;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .rank {
+                color: #2997ff;
+            }
+        }
+
+        .rank.gold {
+            color: #FFD700;
+        }
+
+        .rank.silver {
+            color: #C0C0C0;
+        }
+
+        .rank.bronze {
+            color: #CD7F32;
+        }
+
+        .result-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .test-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #0071e3;
+            color: #fff;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .test-badge {
+                background: #2997ff;
+            }
+        }
+
+        .test-badge.gpu {
+            background: #AF52DE;
+        }
+
+        .result-date {
+            font-size: 14px;
+            color: #6e6e73;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .result-date {
+                color: #a1a1a6;
+            }
+        }
+
+        .score-display {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1d1d1f;
+            text-align: right;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .score-display {
+                color: #f5f5f7;
+            }
+        }
+
+        .view-btn {
+            padding: 10px 20px;
+            background: #0071e3;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .view-btn:hover {
+            background: #0077ed;
+            transform: scale(1.05);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6e6e73;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .loading {
+                color: #a1a1a6;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1d1d1f;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .empty-title {
+                color: #f5f5f7;
+            }
+        }
+
+        .empty-text {
+            color: #6e6e73;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .empty-text {
+                color: #a1a1a6;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .leaderboard-item {
+                grid-template-columns: 50px 1fr;
+                gap: 12px;
+            }
+
+            .score-display {
+                grid-column: 2;
+                text-align: left;
+                font-size: 24px;
+            }
+
+            .view-btn {
+                grid-column: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 0L6.59 1.41 12.17 7H0v2h12.17l-5.58 5.59L8 16l8-8z" transform="rotate(180 8 8)"/>
+            </svg>
+            Back to Benchmark
+        </a>
+
+        <div class="header">
+            <h1 class="main-title">🏆 Leaderboard</h1>
+            <p class="subtitle">Top benchmark results from around the world</p>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">All Tests</button>
+            <button class="filter-tab" data-filter="cpu">CPU Only</button>
+            <button class="filter-tab" data-filter="gpu">GPU Only</button>
+        </div>
+
+        <div class="leaderboard-card">
+            <h2 class="leaderboard-title" id="leaderboardTitle">Top 50 Results</h2>
+            <div id="leaderboardContent" class="loading">
+                <div style="font-size: 48px; margin-bottom: 16px;">⏳</div>
+                Loading leaderboard...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFilter = 'all';
+
+        // Load leaderboard on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLeaderboard('all');
+
+            // Filter tab click handlers
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const filter = tab.dataset.filter;
+
+                    // Update active tab
+                    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+
+                    // Load filtered results
+                    loadLeaderboard(filter);
+                });
+            });
+        });
+
+        async function loadLeaderboard(testType) {
+            currentFilter = testType;
+            const content = document.getElementById('leaderboardContent');
+            const title = document.getElementById('leaderboardTitle');
+
+            // Update title
+            if (testType === 'cpu') {
+                title.textContent = '🧮 Top 50 CPU Results';
+            } else if (testType === 'gpu') {
+                title.textContent = '🎮 Top 50 GPU Results';
+            } else {
+                title.textContent = 'Top 50 Results';
+            }
+
+            // Show loading
+            content.innerHTML = '<div class="loading"><div style="font-size: 48px; margin-bottom: 16px;">⏳</div>Loading leaderboard...</div>';
+
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'get_leaderboard',
+                        test_type: testType,
+                        limit: 50
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.results.length > 0) {
+                    displayLeaderboard(data.results);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+                content.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Error Loading Leaderboard</div><div class="empty-text">Please try again later.</div></div>';
+            }
+        }
+
+        function displayLeaderboard(results) {
+            const content = document.getElementById('leaderboardContent');
+
+            const listHTML = results.map((result, index) => {
+                const rank = index + 1;
+                let rankClass = '';
+                let rankDisplay = `#${rank}`;
+
+                if (rank === 1) {
+                    rankClass = 'gold';
+                    rankDisplay = '🥇';
+                } else if (rank === 2) {
+                    rankClass = 'silver';
+                    rankDisplay = '🥈';
+                } else if (rank === 3) {
+                    rankClass = 'bronze';
+                    rankDisplay = '🥉';
+                }
+
+                const date = new Date(result.created_at);
+                const dateStr = date.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+                const testBadge = result.test_type === 'cpu' ?
+                    '<span class="test-badge cpu">🧮 CPU</span>' :
+                    '<span class="test-badge gpu">🎮 GPU</span>';
+
+                return `
+                    <li class="leaderboard-item">
+                        <div class="rank ${rankClass}">${rankDisplay}</div>
+                        <div class="result-info">
+                            ${testBadge}
+                            <div class="result-date">${dateStr}</div>
+                        </div>
+                        <div class="score-display">${parseInt(result.score).toLocaleString()}</div>
+                        <a href="result.php?id=${result.share_code}" class="view-btn">View</a>
+                    </li>
+                `;
+            }).join('');
+
+            content.innerHTML = `<ul class="leaderboard-list">${listHTML}</ul>`;
+        }
+
+        function showEmptyState() {
+            const content = document.getElementById('leaderboardContent');
+            content.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📊</div>
+                    <div class="empty-title">No Results Yet</div>
+                    <div class="empty-text">Be the first to run a benchmark and share your results!</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
